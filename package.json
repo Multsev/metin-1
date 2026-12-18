@@ -1,0 +1,25 @@
+{
+  "name": "metin-1",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Metin 1 — локальная браузерная action RPG по мотивам Metin2.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node build.js",
+    "preview": "node server.js --dir=dist",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Multsev/metin-1.git"
+  },
+  "homepage": "https://github.com/Multsev/metin-1#readme",
+  "bugs": {
+    "url": "https://github.com/Multsev/metin-1/issues"
+  }
+}

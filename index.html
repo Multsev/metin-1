@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101713" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>Metin 1</title>
+  </head>
+  <body>
+    <main id="game-shell">
+      <canvas id="game-canvas" aria-label="Игровой мир"></canvas>
+      <div class="vignette"></div>
+
+      <header class="topbar">
+        <div class="brand-mini"><span class="brand-mark">M</span><span>Metin 1</span></div>
+        <div class="location"><span class="location-dot"></span> Долина первого клинка</div>
+        <div class="top-actions">
+          <button id="sound-button" class="icon-button" type="button" title="Включить или выключить звук" aria-label="Звук">♪</button>
+          <button id="help-button" class="icon-button" type="button" title="Управление" aria-label="Управление">?</button>
+        </div>
+      </header>
+
+      <section class="player-frame panel" aria-label="Состояние героя">
+        <div class="portrait"><span>⚔</span><i></i></div>
+        <div class="player-info">
+          <div class="player-name-row"><strong>Воин</strong><span id="player-level">1 уровень</span></div>
+          <div class="bar hp-bar"><div id="hp-fill" class="bar-fill"></div><span id="hp-text" class="bar-text"></span></div>
+          <div class="bar mp-bar"><div id="mp-fill" class="bar-fill"></div><span id="mp-text" class="bar-text"></span></div>
+          <div class="player-stats"><span>Атака <b id="attack-stat">0</b></span><span>Защита <b id="defense-stat">0</b></span><span>Янг <b id="gold-stat">0</b></span></div>
+        </div>
+      </section>
+
+      <section id="target-frame" class="target-frame panel hidden" aria-label="Выбранная цель">
+        <div class="target-heading"><div><span id="target-type">Противник</span><strong id="target-name">Кабан</strong></div><span id="target-level">1 ур.</span></div>
+        <div class="bar target-hp"><div id="target-hp-fill" class="bar-fill"></div><span id="target-hp-text" class="bar-text"></span></div>
+        <small>Последняя задетая цель · удар поражает весь сектор перед воином</small>
+      </section>
+
+      <aside class="minimap-wrap">
+        <canvas id="minimap" width="180" height="180" aria-label="Мини-карта"></canvas>
+        <div class="minimap-title">Долина <span>N</span></div>
+      </aside>
+
+      <aside class="quest-tracker panel">
+        <div class="quest-kicker">Испытание воина <span id="quest-stage">I</span></div>
+        <div class="quest-row"><span>Победить мобов</span><b id="quest-kills">0 / 12</b></div>
+        <div class="quest-row"><span>Разрушить камни</span><b id="quest-stones">0 / 3</b></div>
+        <div id="quest-reward" class="quest-reward">Награда: опыт и 500 янг</div>
+      </aside>
+
+      <div id="combat-feed" class="combat-feed" aria-live="polite"></div>
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+      <div id="damage-layer" class="damage-layer"></div>
+      <div id="pickup-hint" class="pickup-hint hidden"><kbd>E</kbd> Подобрать добычу</div>
+
+      <section class="bottom-hud">
+        <div class="potion-slot" title="Красная вода — H">
+          <span class="potion-icon red"></span><span>Лечение</span><kbd>H</kbd><b id="hp-potions">3</b>
+        </div>
+        <div class="hotbar" aria-label="Панель навыков">
+          <button class="skill" data-skill="attack" type="button"><span class="skill-key">1</span><span class="skill-icon sword">⚔</span><span class="skill-name">Удар</span><span class="cooldown"></span></button>
+          <button class="skill" data-skill="whirlwind" type="button"><span class="skill-key">2</span><span class="skill-icon spin">◎</span><span class="skill-name">Вихрь</span><span class="cooldown"></span></button>
+          <button class="skill" data-skill="dash" type="button"><span class="skill-key">3</span><span class="skill-icon dash">➜</span><span class="skill-name">Рывок</span><span class="cooldown"></span></button>
+          <button class="skill" data-skill="shout" type="button"><span class="skill-key">4</span><span class="skill-icon shout">!</strong></span><span class="skill-name">Клич</span><span class="cooldown"></span></button>
+        </div>
+        <div class="potion-slot" title="Синяя вода — R">
+          <span class="potion-icon blue"></span><span>Мана</span><kbd>R</kbd><b id="mp-potions">2</b>
+        </div>
+        <div class="xp-line"><div id="xp-fill"></div><span id="xp-text"></span></div>
+      </section>
+
+      <aside id="inventory" class="inventory panel hidden" aria-label="Инвентарь">
+        <div class="inventory-header"><div><small>Снаряжение и добыча</small><h2>Сумка воина</h2></div><button id="close-inventory" class="icon-button" type="button" aria-label="Закрыть">×</button></div>
+        <div class="equipment-grid">
+          <button class="equipment-slot" data-slot="weapon" type="button"><small>Оружие</small><strong id="equipment-weapon-name">Меч рекрута</strong><span id="equipment-weapon-bonus">+0 к атаке</span></button>
+          <button class="equipment-slot" data-slot="helmet" type="button"><small>Шлем</small><strong id="equipment-helmet-name">Пусто</strong><span id="equipment-helmet-bonus">Нет бонуса</span></button>
+          <button class="equipment-slot" data-slot="armor" type="button"><small>Кираса / кольчуга</small><strong id="equipment-armor-name">Пусто</strong><span id="equipment-armor-bonus">Нет бонуса</span></button>
+          <button class="equipment-slot" data-slot="greaves" type="button"><small>Поножи</small><strong id="equipment-greaves-name">Пусто</strong><span id="equipment-greaves-bonus">Нет бонуса</span></button>
+        </div>
+        <div class="inventory-caption"><span>Предметы</span><span id="inventory-count">0 / 12</span></div>
+        <div id="inventory-grid" class="inventory-grid"></div>
+        <p class="inventory-help">ЛКМ по предмету — надеть, клик по слоту экипировки — снять. ПКМ по предмету — выбросить его перед героем. Добыча исчезает через 60 секунд, последние 6 секунд плавно растворяется.</p>
+      </aside>
+
+      <button id="inventory-button" class="inventory-button" type="button"><kbd>I</kbd> Сумка <span id="inventory-badge">0</span></button>
+
+      <section id="start-screen" class="start-screen overlay">
+        <div class="start-card">
+          <div class="eyebrow">Metin 1 · браузерная action RPG · демо 0.2</div>
+          <h1>METIN 1<span>Путь воина</span></h1>
+          <p class="lead">Соберите отряд противников, разрушьте камни метина и станьте сильнее. Добыча остаётся в сумке, опыт повышает характеристики.</p>
+          <div class="feature-row"><span>⚔ Экипировка</span><span>◆ Камни метина</span><span>↗ Физика боя</span></div>
+          <div class="start-actions">
+            <button id="continue-button" class="primary-button hidden" type="button">Продолжить путь</button>
+            <button id="new-game-button" class="primary-button" type="button">Начать игру</button>
+            <button id="start-help-button" class="secondary-button" type="button">Как играть</button>
+          </div>
+          <div class="start-controls"><span><kbd>WASD</kbd> движение</span><span><kbd>Пробел</kbd> удар</span><span><kbd>1–4</kbd> навыки</span><span><kbd>E</kbd> добыча</span></div>
+          <small class="local-note">Локальная одиночная версия · прогресс сохраняется в браузере</small>
+        </div>
+      </section>
+
+      <section id="help-screen" class="help-screen overlay hidden">
+        <div class="help-card panel">
+          <button id="close-help" class="icon-button close-help" type="button" aria-label="Закрыть">×</button>
+          <div class="eyebrow">Управление и правила</div>
+          <h2>Metin 1</h2>
+          <div class="help-grid">
+            <div><kbd>WASD</kbd><span><b>Движение</b><small>Стрелки тоже работают</small></span></div>
+            <div><kbd>ЛКМ</kbd><span><b>Движение / подход</b><small>Клик по земле или противнику, без захвата цели</small></span></div>
+            <div><kbd>1 / Space</kbd><span><b>Серия ударов</b><small>Бьёт всех в секторе перед героем; можно удерживать</small></span></div>
+            <div><kbd>2</kbd><span><b>Вихрь клинка</b><small>Урон и сильное отбрасывание вокруг героя</small></span></div>
+            <div><kbd>3</kbd><span><b>Рывок</b><small>Рывок вперёд с уроном на пути</small></span></div>
+            <div><kbd>4</kbd><span><b>Боевой клич</b><small>Притягивает внимание мобов и усиливает воина</small></span></div>
+            <div><kbd>E</kbd><span><b>Собрать добычу</b><small>Ближайшие предметы также подбираются автоматически</small></span></div>
+            <div><kbd>H / R</kbd><span><b>Зелья</b><small>Восстановить здоровье или ману</small></span></div>
+            <div><kbd>I / Esc</kbd><span><b>Сумка / пауза</b><small>Колесо мыши меняет дистанцию камеры</small></span></div>
+          </div>
+          <p class="help-tip">Над мобами указаны имя и уровень. В сумке можно надеть шлем, кирасу/кольчугу, поножи и оружие. Меч, сабля и топор различаются уроном, скоростью и анимацией. Камни метина падают в случайных местах, не отмечены на миникарте и призывают волны стражей.</p>
+          <button id="resume-button" class="primary-button" type="button">Вернуться в бой</button>
+        </div>
+      </section>
+
+      <section id="death-screen" class="death-screen overlay hidden">
+        <div class="death-card"><div class="eyebrow">Бой окончен</div><h2>Воин пал</h2><p>Потеряна небольшая часть яnga. Герой возродится в лагере с полным здоровьем.</p><button id="respawn-button" class="primary-button" type="button">Возродиться</button></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
